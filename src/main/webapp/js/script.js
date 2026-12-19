@@ -1237,8 +1237,102 @@ async function updateNotifBadge() {
     } catch (e) {}
 }
 
+// Mobile Navigation Drawer & Landing Menu Toggle
+function initResponsiveNavigation() {
+    // 1. Portal Sidebar Drawer (Admin, Donor, Hospital pages)
+    const sidebar = document.querySelector('.sidebar');
+    const topbarTitle = document.querySelector('.topbar-title');
+    if (sidebar && topbarTitle && !topbarTitle.querySelector('.mobile-menu-btn')) {
+        const menuBtn = document.createElement('button');
+        menuBtn.type = 'button';
+        menuBtn.className = 'mobile-menu-btn';
+        menuBtn.setAttribute('aria-label', 'Toggle navigation menu');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        topbarTitle.insertBefore(menuBtn, topbarTitle.firstChild);
+
+        let overlay = document.querySelector('.sidebar-overlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.className = 'sidebar-overlay';
+            document.body.appendChild(overlay);
+        }
+
+        const closeSidebar = () => {
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.remove('active');
+            document.body.classList.remove('nav-drawer-open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+        };
+
+        const toggleSidebar = () => {
+            const isOpen = sidebar.classList.toggle('mobile-open');
+            overlay.classList.toggle('active', isOpen);
+            document.body.classList.toggle('nav-drawer-open', isOpen);
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
+        };
+
+        menuBtn.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', closeSidebar);
+        sidebar.querySelectorAll('.menu-item').forEach(link => {
+            link.addEventListener('click', closeSidebar);
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeSidebar();
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1024) closeSidebar();
+        });
+    }
+
+    // 2. Landing Page Mobile Menu Toggle
+    const landingNav = document.querySelector('.landing-nav');
+    const navLinks = document.querySelector('.landing-nav .nav-links');
+    const navActions = document.querySelector('.landing-nav .nav-actions');
+    if (landingNav && navLinks && navActions && !navActions.querySelector('.landing-nav-toggle')) {
+        const navToggle = document.createElement('button');
+        navToggle.type = 'button';
+        navToggle.className = 'landing-nav-toggle';
+        navToggle.setAttribute('aria-label', 'Toggle menu');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        navActions.appendChild(navToggle);
+
+        const closeNav = () => {
+            navLinks.classList.remove('mobile-open');
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        };
+
+        navToggle.addEventListener('click', e => {
+            e.stopPropagation();
+            const isOpen = navLinks.classList.toggle('mobile-open');
+            navToggle.setAttribute('aria-expanded', String(isOpen));
+            navToggle.innerHTML = isOpen
+                ? '<i class="fa-solid fa-xmark"></i>'
+                : '<i class="fa-solid fa-bars"></i>';
+        });
+
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', closeNav);
+        });
+        document.addEventListener('click', e => {
+            if (!landingNav.contains(e.target) && !navLinks.contains(e.target)) {
+                closeNav();
+            }
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeNav();
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) closeNav();
+        });
+    }
+}
+
 // Global Init on DOM Load
 document.addEventListener('DOMContentLoaded', async () => {
+    initResponsiveNavigation();
     updateNotifBadge();
     await requireAuth();
 
