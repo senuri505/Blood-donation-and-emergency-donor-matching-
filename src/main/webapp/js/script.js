@@ -1330,9 +1330,39 @@ function initResponsiveNavigation() {
     }
 }
 
+// Responsive Mobile Table Labeling (powers stacked mobile cards without altering HTML/data)
+function initResponsiveTables() {
+    const labelTable = table => {
+        const headers = Array.from(table.querySelectorAll('thead th')).map(th =>
+            th.innerText.replace(/\s+/g, ' ').trim()
+        );
+        if (headers.length === 0) return;
+        table.querySelectorAll('tbody tr').forEach(tr => {
+            const cells = tr.querySelectorAll('td');
+            cells.forEach((td, idx) => {
+                if (td.hasAttribute('colspan')) {
+                    td.removeAttribute('data-label');
+                } else if (headers[idx]) {
+                    td.setAttribute('data-label', headers[idx]);
+                }
+            });
+        });
+    };
+
+    document.querySelectorAll('table.custom-table').forEach(table => {
+        labelTable(table);
+        const tbody = table.querySelector('tbody');
+        if (tbody && typeof MutationObserver !== 'undefined') {
+            const observer = new MutationObserver(() => labelTable(table));
+            observer.observe(tbody, { childList: true, subtree: true });
+        }
+    });
+}
+
 // Global Init on DOM Load
 document.addEventListener('DOMContentLoaded', async () => {
     initResponsiveNavigation();
+    initResponsiveTables();
     updateNotifBadge();
     await requireAuth();
 
